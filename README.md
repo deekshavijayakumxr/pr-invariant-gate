@@ -1,5 +1,7 @@
 # pr-invariant-gate
 
+![ci](https://github.com/deekshavijayakumxr/pr-invariant-gate/actions/workflows/ci.yml/badge.svg)
+
 A deterministic, zero-LLM merge-queue circuit breaker. Python 3.11+, standard library only
 (`git` is needed for `--base`/`--head` and the tests). Meant to run as a separate required
 check beside `vorflux/pr-review`.
@@ -53,7 +55,7 @@ python3 gate.py --repo-dir /path/to/repo --manifest /tmp/artifact.json --base or
 
 - `tests`, `.git` and `__pycache__` are not scanned, in both full and diff mode.
 - Diff mode reads source from `--head`; renames count as additions.
-- The digest always covers the working tree, so check out `--head` first, in a clean checkout.
+- Both checks assume `--head` is checked out and clean: AST reads `--head`, the digest reads disk.
 - The manifest is a JSON object: `autobot_id`, `session_id`, `artifact_type`, `tree_sha256`.
   `--write-manifest` keeps existing values and fills placeholders for missing IDs.
   This is this tool's own schema.
