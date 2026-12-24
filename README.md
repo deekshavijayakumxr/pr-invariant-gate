@@ -66,4 +66,8 @@ python3 gate.py --repo-dir /path/to/repo --manifest /tmp/artifact.json --base or
   Store it where the PR author cannot write. The ID fields are not verified.
 - Taint is a single pass within one scope: it does not follow calls, imports, globals,
   attributes, or loop-carried values. A float passed straight into a call is not flagged.
-- Money names match by substring, so `coffee` matches `fee`. There is no suppression comment.
+- Money names match whole words (plus a trailing `s`), so `coffee` passes, but run-together
+  names such as `totalprice` or `feerate` are missed. There is no suppression comment.
+
+  On django-oscar (`4890ee2`, `src/`, 488 files): 3 hits, none a money bug on review. Two are
+`Decimal` division and one is a non-money `total_weight`. `/` alone does not prove a float.

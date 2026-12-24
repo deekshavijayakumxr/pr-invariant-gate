@@ -106,6 +106,17 @@ class TaintTests(GateTestCase):
                   '    return amount_cents * 290 // 10000\n')
         self.assertEqual(self.flagged_lines(source), [])
 
+    def test_money_names_match_whole_words_only(self):
+        names = ("coffee", "feedback", "usdm_path", "Pinring")
+        source = "".join(f"{name} = 0.5\n" for name in names)
+        self.assertEqual(self.flagged_lines(source), [])
+
+    def test_money_words_in_common_naming_styles(self):
+        names = ("fees", "totalPrice", "AMOUNT_USD", "USDAmount",
+                 "subtotal", "price2", "_balance")
+        source = "".join(f"{name} = 0.5\n" for name in names)
+        self.assertEqual(self.flagged_lines(source), list(range(1, len(names) + 1)))
+    
     def test_unparseable_file_blocks(self):
         code, output = self.scan("def broken(:\n")
         self.assertEqual(code, 1)

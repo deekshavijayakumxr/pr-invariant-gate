@@ -9,7 +9,8 @@ import pathlib
 import subprocess
 import sys
 
-MONEY_TOKENS = ("amount", "price", "balance", "fee", "total", "cents", "usd", "inr")
+MONEY_TOKENS = frozenset(
+    ("amount", "price", "balance", "fee", "total", "subtotal", "cents", "usd", "inr"))
 TREE_SKIP = {".git", "__pycache__"}
 SCAN_SKIP = TREE_SKIP | {"tests"}
 
@@ -18,9 +19,27 @@ class GateError(Exception):
     """The gate could not complete a check, so it must block."""
 
 
+def words(name):
+    """Split snake_case, camelCase and ACRONYMCase names into lowercase words."""
+    found, current = [], ""
+    for index, char in enumerate(name):
+        if not char.isalpha():
+            found.append(current)
+            current = ""
+            continue
+        following = name[index + 1:index + 2]
+        if current and char.isupper() and (
+                current[-1].islower() or following.islower()):
+            found.append(current)
+            current = ""
+        current += char
+    found.append(current)
+    return [word.lower() for word in found if word]
+
+
 def is_money(name):
-    lowered = name.lower()
-    return any(token in lowered for token in MONEY_TOKENS)
+    return any(word in MONEY_TOKENS or word.removesuffix("s") in MONEY_TOKENS
+               for word in words(name))
 
 
 def violation(code, file, line, detail):
