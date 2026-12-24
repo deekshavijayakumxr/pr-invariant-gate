@@ -1,0 +1,19 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s tests -v
+      - run: python gate.py --repo-dir fixtures/good_pr --manifest fixtures/good_pr/manifest.json
+      - name: bad_pr must be blocked
+        run: |
+          code=0
+          python gate.py --repo-dir fixtures/bad_pr --manifest fixtures/bad_pr/manifest.json || code=$?
+          test "$code" -eq 1
