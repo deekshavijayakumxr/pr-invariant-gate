@@ -4,7 +4,7 @@
 
 A deterministic, zero-LLM merge-queue circuit breaker. Python 3.11+, standard library only
 (`git` is needed for `--base`/`--head` and the tests). Meant to run as a separate required
-check beside `vorflux/pr-review`.
+check beside `your existing PR review check`.
 
 - `AST_CURRENCY_TAINT`: float literals, `float()` or `/` reaching money-named code.
 - `ARTIFACT_DIGEST_MISMATCH`: the tree differs from the manifest's `tree_sha256`.
